@@ -1,6 +1,6 @@
 <?php
 
-namespace TallStackUi\View\Components\Select;
+namespace TallStackUi\View\Components\Form\Select;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -13,8 +13,8 @@ use TallStackUi\Foundation\Personalization\Contracts\Personalization;
 use TallStackUi\Foundation\Support\Runtime\Components\SelectStyledRuntime;
 use TallStackUi\TallStackUiComponent;
 use TallStackUi\View\Components\Floating;
+use TallStackUi\View\Components\Form\Select\Traits\Setup;
 use TallStackUi\View\Components\Form\Traits\DefaultInputClasses;
-use TallStackUi\View\Components\Select\Traits\Setup;
 use Throwable;
 
 #[SoftPersonalization('select.styled')]
@@ -38,8 +38,9 @@ class Styled extends TallStackUiComponent implements Personalization
         public ?bool $invalidate = null,
         public ?bool $required = false,
         public ?int $limit = null,
-        public ?int $lazy = 10,
+        public ?int $lazy = null,
         public ?bool $grouped = null,
+        public ?bool $unfiltered = null,
         #[SkipDebug]
         public Collection|array $options = [],
         #[SkipDebug]
@@ -47,7 +48,7 @@ class Styled extends TallStackUiComponent implements Personalization
         #[SkipDebug]
         public ?bool $common = true,
     ) {
-        $this->placeholders ??= [...trans('tallstack-ui::messages.select')];
+        $this->placeholders = array_merge(trans('tallstack-ui::messages.select'), $this->placeholders ?? []);
         $this->placeholder ??= data_get($this->placeholders, 'default');
 
         $this->common = ! filled($this->request);
@@ -68,31 +69,34 @@ class Styled extends TallStackUiComponent implements Personalization
         return Arr::dot([
             'input' => [
                 'wrapper' => [
-                    'base' => 'dark:text-dark-300 dark:bg-dark-800 dark:focus:ring-primary-600 dark:disabled:bg-dark-600 dark:ring-dark-600 mt-1 flex w-full cursor-pointer items-center gap-x-2 rounded-md border-0 bg-white py-1.5 text-sm ring-1 ring-gray-300 transition disabled:bg-gray-100 disabled:text-gray-500 disabled:ring-gray-300',
-                    'color' => 'focus:ring-primary-600 text-gray-600 focus:outline-none focus:ring-2',
+                    'base' => 'dark:text-dark-300 dark:bg-dark-800 dark:focus:ring-primary-600 dark:disabled:bg-dark-600 dark:ring-dark-600 mt-1 flex w-full cursor-pointer items-center gap-x-2 rounded-md border-0 bg-white py-1.5 text-sm ring-1 ring-gray-300 disabled:bg-gray-100 disabled:text-gray-500 disabled:ring-gray-300',
+                    'color' => 'focus:ring-primary-600 text-gray-600 focus:outline-hidden focus:ring-2',
                     'error' => $this->error(),
                 ],
                 'content' => [
                     'wrapper' => [
-                        'first' => 'relative inset-y-0 left-0 flex w-full items-center space-x-2 overflow-hidden rounded-lg pl-2 transition',
+                        'first' => 'relative inset-y-0 left-0 flex w-full items-center space-x-2 overflow-hidden rounded-lg pl-2',
                         'second' => 'flex items-center gap-2',
                     ],
                 ],
             ],
             'buttons' => [
-                'wrapper' => 'mr-2 flex items-center',
+                'wrapper' => 'mr-2 flex items-center gap-1.5',
                 'size' => 'h-5 w-5',
                 'base' => 'dark:text-dark-400 text-gray-500 hover:text-red-500 dark:hover:text-red-500',
                 'error' => 'text-red-500',
             ],
-            'floating' => collect(app(Floating::class)->personalization())->get('wrapper'),
+            'floating' => [
+                'default' => collect(app(Floating::class)->personalization())->get('wrapper'),
+                'class' => 'w-full overflow-auto',
+            ],
             'box' => [
                 'button' => [
                     'class' => 'absolute inset-y-0 right-2 flex cursor-pointer items-center px-2',
-                    'icon' => 'dark:text-dark-400 h-5 w-5 text-gray-500 transition hover:text-red-500',
+                    'icon' => 'dark:text-dark-400 h-5 w-5 text-gray-500 hover:text-red-500',
                 ],
                 'list' => [
-                    'wrapper' => 'soft-scrollbar z-50 max-h-60 w-full overflow-auto text-base focus:outline-none sm:text-sm',
+                    'wrapper' => 'soft-scrollbar z-50 max-h-60 w-full overflow-auto text-base focus:outline-hidden sm:text-sm',
                     'loading' => [
                         'wrapper' => 'flex items-center justify-center space-x-4 p-4',
                         'class' => 'text-primary-600 dark:text-dark-400 h-12 w-12 animate-spin',
@@ -108,7 +112,7 @@ class Styled extends TallStackUiComponent implements Personalization
                         ],
                     ],
                     'item' => [
-                        'wrapper' => 'dark:text-dark-300 dark:hover:bg-dark-500 dark:focus:bg-dark-500 relative cursor-pointer select-none px-2 py-2 text-gray-700 transition hover:bg-gray-100 focus:bg-gray-100 focus:outline-none',
+                        'wrapper' => 'dark:text-dark-300 dark:hover:bg-dark-500 dark:focus:bg-dark-500 relative cursor-pointer select-none px-2 py-2 text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-hidden',
                         'options' => 'flex items-center justify-between',
                         'grouped' => 'flex items-center justify-between pl-3',
                         'base' => 'flex items-center truncate',
@@ -127,7 +131,7 @@ class Styled extends TallStackUiComponent implements Personalization
                     'wrapper' => 'relative px-2 my-2',
                 ],
             ],
-            'itens' => [
+            'items' => [
                 'wrapper' => 'truncate',
                 'placeholder' => [
                     'text' => 'dark:text-dark-400 truncate leading-6 text-gray-400',
@@ -153,11 +157,11 @@ class Styled extends TallStackUiComponent implements Personalization
             throw new InvalidArgumentException('The [select.styled] [options] and [request] cannot be defined at the same time.');
         }
 
-        if (($this->common && isset($this->options[0]) && (is_array($this->options[0]) && ! $this->select)) || ! $this->common && ! $this->select) {
-            throw new InvalidArgumentException('The [select.styled] parameter [select] must be defined.');
+        if ($this->common && ($this->lazy && $this->lazy < 10)) {
+            throw new InvalidArgumentException('The [select.styled] parameter [lazy] must be greater than or equal to 10.');
         }
 
-        if ($this->common || $this->request && ! is_array($this->request)) {
+        if ($this->common || ($this->request !== null && ! is_array($this->request))) {
             return;
         }
 
@@ -168,7 +172,7 @@ class Styled extends TallStackUiComponent implements Personalization
         $this->request['method'] = strtolower((string) $this->request['method']);
 
         if (! in_array($this->request['method'], ['get', 'post'])) {
-            throw new InvalidArgumentException('The [select.styled] parameter [method] must be get or post.');
+            throw new InvalidArgumentException('The [select.styled] parameter [method] must be "get" or "post".');
         }
 
         if (! isset($this->request['params'])) {

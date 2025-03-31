@@ -5,13 +5,36 @@ export default (flash) => ({
     if (flash) window.onload = () => this.add(flash);
     if (flash) document.addEventListener('livewire:navigated', () => this.add(flash), { once: true });
   },
+  /**
+   * Add a new toast to the list.
+   *
+   * @param {Event} event
+   * @return {void}
+   */
   add(event) {
     this.$nextTick(() => this.show = true);
 
-    if (event.detail) event.detail.id = event.timeStamp;
+    if (flash) {
+      // Since flash tends to be something to be
+      // displayed later, we clear the array before
+      // sending to prevent duplication.
+      this.toasts = [];
 
-    this.toasts.push(event.detail ?? flash);
+      this.toasts.push(flash);
+    }
+
+    if (event.detail) {
+      event.detail.id ??= `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+      this.toasts.push(event.detail);
+    }
   },
+  /**
+   * Remove a toast from the list.
+   *
+   * @param {Object} toast
+   * @return {void}
+   */
   remove(toast) {
     this.toasts = this.toasts.filter((element) => element.id !== toast.id);
   },

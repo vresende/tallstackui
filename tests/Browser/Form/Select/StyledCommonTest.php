@@ -1,15 +1,69 @@
 <?php
 
-namespace Tests\Browser\Select;
+namespace Tests\Browser\Form\Select;
 
 use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Browser\BrowserTestCase;
 
 class StyledCommonTest extends BrowserTestCase
 {
-    /** @test */
+    #[Test]
+    public function can_change_selectable(): void
+    {
+        Livewire::visit(new class extends Component
+        {
+            public ?string $string = null;
+
+            public function render(): string
+            {
+                return <<<'HTML'
+                <div>
+                    {{ $string }}
+
+                    <x-select.styled wire:model="string"
+                                     label="Select"
+                                     hint="Select"
+                                     :options="[
+                                        ['name' => 'foo', 'id' => 'foo', 'text' => 'PHP', 'some_picture' => 'https://cdn.dribbble.com/users/17793/screenshots/16101765/media/beca221aaebf1d3ea7684ce067bc16e5.png'],
+                                        ['name' => 'bar', 'id' => 'bar', 'text' => 'JS', 'some_picture' => null],
+                                     ]"
+                                     select="label:name|value:id|description:text|image:some_picture">
+                    </x-select.styled>
+
+                    <x-button dusk="sync" wire:click="sync">Sync</x-button>
+                </div>
+                HTML;
+            }
+
+            public function sync(): void
+            {
+                // ...
+            }
+        })
+            ->assertSee('Select an option')
+            ->assertDontSee('bar')
+            ->assertDontSee('foo')
+            ->assertDontSee('PHP')
+            ->assertDontSee('JS')
+            ->click('@tallstackui_select_open_close')
+            ->waitForText(['foo', 'bar', 'PHP', 'JS'])
+            ->assertVisible('@tallstackui_select_options')
+            ->assertSee('foo')
+            ->assertSee('bar')
+            ->assertSee('PHP')
+            ->assertSee('JS')
+            ->assertVisible('img[src="https://cdn.dribbble.com/users/17793/screenshots/16101765/media/beca221aaebf1d3ea7684ce067bc16e5.png"]')
+            ->clickAtXPath('/html/body/div[3]/div/div[2]/div/ul/li[1]')
+            ->click('@sync')
+            ->waitForText('foo')
+            ->assertVisible('img[src="https://cdn.dribbble.com/users/17793/screenshots/16101765/media/beca221aaebf1d3ea7684ce067bc16e5.png"]')
+            ->assertDontSee('bar');
+    }
+
+    #[Test]
     public function can_clear(): void
     {
         Livewire::visit(StyledComponent_Common::class)
@@ -27,7 +81,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertSee('Select an option');
     }
 
-    /** @test */
+    #[Test]
     public function can_dispatch_events(): void
     {
         Livewire::visit(new class extends Component
@@ -45,15 +99,15 @@ class StyledCommonTest extends BrowserTestCase
                 return <<<'HTML'
                 <div>
                     <p dusk="options">@json($options)</p>
-                    
+
                     @if ($select)
                         <p dusk="select">Select</p>
                     @endif
-                    
+
                     @if ($remove)
                         <p dusk="remove">Remove</p>
                     @endif
-                    
+
                     @if ($erase)
                         <p dusk="erase">Erase</p>
                     @endif
@@ -86,7 +140,8 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('baz')
             ->click('@tallstackui_select_open_close')
             ->waitForText(['foo', 'bar', 'baz'])
-            ->waitForLivewire()->clickAtXPath('/html/body/div[3]/div/div[2]/div/ul/li[1]')
+            ->waitForLivewire()
+            ->clickAtXPath('/html/body/div[3]/div/div[2]/div/ul/li[1]')
             ->waitForText('Select')
             ->assertVisible('@select')
             ->clickAtXPath('/html/body/div[3]/div/div[2]/button/div[1]/div/div[3]/a/div/div[2]/button')
@@ -94,7 +149,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertVisible('@remove');
     }
 
-    /** @test */
+    #[Test]
     public function can_interact_with_multiples_selects(): void
     {
         $this->skipOnGitHubActions();
@@ -240,7 +295,57 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('FFF');
     }
 
-    /** @test */
+    #[Test]
+    public function can_keep_full_options(): void
+    {
+        Livewire::visit(new class extends Component
+        {
+            public ?string $something = null;
+
+            public function render(): string
+            {
+                return <<<'HTML'
+                <div>
+                    @if ($something)
+                        <p dusk="something">{{ $something }}</p>
+                    @endif
+
+                    <x-select.styled
+                                     label="Select"
+                                     hint="Select"
+                                     :options="[
+                                        ['label' => 'foo', 'value' => 'foo', 'something' => 'foo-bar'],
+                                        ['label' => 'bar', 'value' => 'bar', 'something' => 'foo-baz'],
+                                        ['label' => 'baz', 'value' => 'baz', 'something' => 'baz-bar'],
+                                     ]"
+                                     x-on:select="$wire.set('something', $event.detail.select.something)"
+                                     select="label:label|value:value"
+                    />
+                </div>
+                HTML;
+            }
+
+            public function sync(): void
+            {
+                // ...
+            }
+        })
+            ->assertSee('Select an option')
+            ->assertDontSee('foo')
+            ->assertDontSee('bar')
+            ->assertDontSee('baz')
+            ->click('@tallstackui_select_open_close')
+            ->waitForText(['foo', 'bar', 'baz'])
+            ->assertDontSee('foo-bar')
+            ->assertDontSee('foo-baz')
+            ->assertDontSee('baz-bar')
+            ->waitForLivewire()
+            ->clickAtXPath('/html/body/div[3]/div/div[2]/div/ul/li[1]')
+            ->assertVisible('@something')
+            ->waitForText('foo-bar');
+    }
+
+    #[Test]
     public function can_open(): void
     {
         Livewire::visit(StyledComponent_Common::class)
@@ -251,7 +356,7 @@ class StyledCommonTest extends BrowserTestCase
             ->waitForText(['foo', 'bar']);
     }
 
-    /** @test */
+    #[Test]
     public function can_render_after_slot(): void
     {
         Livewire::visit(StyledSearchableComponent_Common::class)
@@ -266,7 +371,7 @@ class StyledCommonTest extends BrowserTestCase
             ->waitForText('Ooops');
     }
 
-    /** @test */
+    #[Test]
     public function can_search(): void
     {
         Livewire::visit(StyledSearchableComponent_Common::class)
@@ -282,7 +387,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('foo');
     }
 
-    /** @test */
+    #[Test]
     public function can_search_using_description(): void
     {
         Livewire::visit(new class extends Component
@@ -333,7 +438,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('JS');
     }
 
-    /** @test */
+    #[Test]
     public function can_select(): void
     {
         Livewire::visit(StyledComponent_Common::class)
@@ -350,7 +455,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('Select an option');
     }
 
-    /** @test */
+    #[Test]
     public function can_select_and_dispatch_change_event(): void
     {
         Livewire::visit(new class extends Component
@@ -394,7 +499,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('Select an option');
     }
 
-    /** @test */
+    #[Test]
     public function can_select_multiple(): void
     {
         Livewire::visit(StyledMultipleComponent_Common::class)
@@ -412,7 +517,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('Select an option');
     }
 
-    /** @test */
+    #[Test]
     public function can_select_multiple_with_live_entangle(): void
     {
         Livewire::visit(new class extends Component
@@ -471,7 +576,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('Select an option');
     }
 
-    /** @test */
+    #[Test]
     public function can_select_multiple_with_live_entangle_preserving_default(): void
     {
         Livewire::visit(new class extends Component
@@ -529,7 +634,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('Select an option');
     }
 
-    /** @test */
+    #[Test]
     public function can_select_multiple_with_same_label(): void
     {
         Livewire::visit(new class extends Component
@@ -577,7 +682,7 @@ class StyledCommonTest extends BrowserTestCase
             ->waitForText('baz');
     }
 
-    /** @test */
+    #[Test]
     public function can_select_with_limit_option(): void
     {
         Livewire::visit(new class extends Component
@@ -629,7 +734,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('bah');
     }
 
-    /** @test */
+    #[Test]
     public function can_unselect(): void
     {
         Livewire::visit(StyledComponent_Common::class)
@@ -651,7 +756,7 @@ class StyledCommonTest extends BrowserTestCase
             ->assertDontSee('foo');
     }
 
-    /** @test */
+    #[Test]
     public function can_unselect_multiple(): void
     {
         Livewire::visit(StyledMultipleComponent_Common::class)
@@ -674,7 +779,7 @@ class StyledCommonTest extends BrowserTestCase
             ->waitForText(['foo', 'bar']);
     }
 
-    /** @test */
+    #[Test]
     public function cannot_unselect_when_selection_is_required(): void
     {
         Livewire::visit(new class extends Component
