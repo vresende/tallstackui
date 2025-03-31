@@ -52,7 +52,7 @@ class Badge extends TallStackUiComponent implements Personalization
     {
         return Arr::dot([
             'wrapper' => [
-                'class' => 'outline-none inline-flex items-center border px-2 py-0.5 font-bold',
+                'class' => 'outline-hidden inline-flex items-center border px-2 py-0.5 font-bold',
                 'sizes' => [
                     'xs' => 'text-xs',
                     'sm' => 'text-sm',
@@ -60,6 +60,7 @@ class Badge extends TallStackUiComponent implements Personalization
                     'lg' => 'text-lg',
                 ],
             ],
+            'clickable' => 'cursor-pointer',
             'icon' => 'h-3 w-3',
             'border.radius' => [
                 'rounded' => 'rounded-md',

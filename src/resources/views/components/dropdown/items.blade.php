@@ -2,16 +2,17 @@
     $personalize = $classes();
 @endphp
 
-<span {{ $attributes->class([
+<{{ $tag }} @if ($href) href="{{ $href }}" @else role="menuitem" @endif tabindex="0"
+    {{ $attributes->class([
         'gap-x-2' => $icon,
         $personalize['item'],
         $personalize['border'] => $separator,
-    ]) }} role="menuitem">
+    ]) }} x-on:click="$refs.dropdown.dispatchEvent(new CustomEvent('select'))">
     @if ($icon && $position === 'left')
-        <x-dynamic-component :component="TallStackUi::component('icon')" :$icon @class($personalize['icon']) />
+        <x-dynamic-component :component="TallStackUi::prefix('icon')" :$icon internal class="{{ $personalize['icon'] }}" />
     @endif
     {!! $text ?? $slot !!}
     @if ($icon && $position === 'right')
-        <x-dynamic-component :component="TallStackUi::component('icon')" :$icon @class($personalize['icon']) />
+        <x-dynamic-component :component="TallStackUi::prefix('icon')" :$icon internal class="{{ $personalize['icon'] }}" />
     @endif
-</span>
+</{{ $tag }}>
