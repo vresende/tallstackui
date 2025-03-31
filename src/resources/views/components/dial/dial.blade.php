@@ -12,11 +12,11 @@
                 $personalize['button'],
             ]) @if (!$hover) x-on:click="show = !show" @endif>
         @if ($icon)
-            <x-dynamic-component :component="TallStackUi::component('icon')"
+            <x-dynamic-component :component="TallStackUi::prefix('icon')"
                                  :icon="TallStackUi::icon($icon)"
                                  @class($personalize['icon']) />
         @else
-            <x-dynamic-component :component="TallStackUi::component('icon')"
+            <x-dynamic-component :component="TallStackUi::prefix('icon')"
                                  :icon="TallStackUi::icon('plus')"
                                  x-bind:class="{ 'group-hover:rotate-45' : show }"
                                  @class($personalize['icon']) />

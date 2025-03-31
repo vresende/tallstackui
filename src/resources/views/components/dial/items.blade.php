@@ -9,7 +9,7 @@
         'rounded-lg' => $square,
         'flex-col' => $label
     ]) }}>
-    <x-dynamic-component :component="TallStackUi::component('icon')"
+    <x-dynamic-component :component="TallStackUi::prefix('icon')"
             :icon="TallStackUi::icon($icon)"
             @class([
                 $personalize['icon'],

@@ -34,12 +34,12 @@ class Dial extends TallStackUiComponent implements Personalization
     {
         return Arr::dot([
             'icon' => 'w-5 h-5 transition-transform',
-            'button' => 'focus:shadow-outline text-md dark:focus:ring-offset-dark-900 group inline-flex h-14 w-14 items-center justify-center gap-x-2 border border-transparent outline-none transition-all duration-200 ease-in-out hover:shadow-sm focus:border-transparent focus:ring-2 focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:opacity-80',
+            'button' => 'focus:shadow-outline text-md dark:focus:ring-offset-dark-900 group inline-flex h-14 w-14 items-center justify-center gap-x-2 border border-transparent outline-none transition-all duration-200 ease-in-out hover:shadow-sm focus:border-transparent focus:ring-2 focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:opacity-80 cursor-pointer',
             'position' => [
-                'top-left' => 'fixed top-6 start-6 group',
-                'top-right' => 'fixed top-6 end-6 group',
-                'bottom-left' => 'fixed bottom-6 start-6 group',
-                'bottom-right' => 'fixed end-6 bottom-6 group',
+                'top-left' => 'fixed top-6 start-6 group z-50',
+                'top-right' => 'fixed top-6 end-6 group z-50',
+                'bottom-left' => 'fixed bottom-6 start-6 group z-50',
+                'bottom-right' => 'fixed end-6 bottom-6 group z-50',
             ],
             'items' => 'flex items-center gap-2',
         ]);
